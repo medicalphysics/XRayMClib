@@ -212,10 +212,15 @@ target_link_libraries(libxraymc INTERFACE Threads::Threads $<BUILD_INTERFACE:xra
 # libstdc++ runs std::execution::par algorithms in parallel only with TBB
 if(XRAYMCLIB_GNU_LIKE)
     find_package(TBB QUIET)
-    if(TBB_FOUND)
+    option(XRAYMCLIB_USE_SYSTEM_TBB "Use system TBB for std::execution parallel algorithms" ON)
+    if(TBB_FOUND AND XRAYMCLIB_USE_SYSTEM_TBB)
+        message(STATUS "Using system TBB for std::execution parallel algorithms")
         target_link_libraries(libxraymc INTERFACE TBB::tbb)
     else()
-        message(STATUS "TBB not found, std::execution parallel algorithms run serially")
+        # libstdc++ enables its TBB backend whenever <tbb/tbb.h> is on the include path, without
+        # linking TBB that gives undefined tbb::detail::r1::* references. Force the serial backend.
+        message(STATUS "Not using TBB, std::execution parallel algorithms run serially")
+        target_compile_definitions(libxraymc INTERFACE _GLIBCXX_USE_TBB_PAR_BACKEND=0)
     endif()
 endif()
 
