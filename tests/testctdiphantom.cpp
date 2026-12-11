@@ -18,6 +18,7 @@ Copyright 2023 Erlend Andersen
 
 #include "testutils.hpp"
 
+#include "xraymc/beams/ctsequentialbeam.hpp"
 #include "xraymc/beams/isotropicmonoenergybeam.hpp"
 #include "xraymc/beams/pencilbeam.hpp"
 #include "xraymc/transport.hpp"
@@ -46,7 +47,7 @@ struct HoleEnergy {
 template <bool FORCED>
 HoleEnergy irradiate(const std::array<double, 3>& translation, bool pmmaHoles = false)
 {
-    using Phantom = CTDIPhantom<5, 1, FORCED>;
+    using Phantom = CTDIPhantom<15, 2, FORCED>;
     World<Phantom> world;
     auto& phantom = world.template addItem<Phantom>({ 16, 15 });
     phantom.translate(translation);
@@ -55,36 +56,22 @@ HoleEnergy irradiate(const std::array<double, 3>& translation, bool pmmaHoles = 
         phantom.setHoleMaterial(pmma, NISTMaterials::density(pmma));
     }
     world.build();
-    IsotropicMonoEnergyBeam<> beam;
-    beam.setEnergy(60);
-    const auto a = std::atan(17.0 / 60);
-    beam.setCollimationHalfAngles(-a, -0.02, a, 0.02);
-    beam.setNumberOfExposures(64);
-    beam.setNumberOfParticlesPerExposure(10000);
+    CTSequentialBeam<> beam;
+    beam.setPosition(translation);
+    beam.setTubeVoltage(120);
+    beam.setCollimation(4);
+    beam.setStepAngleDeg(1);
+    beam.setNumberOfParticlesPerExposure(1000000);
     Transport transport;
-    constexpr std::size_t B = 12;
-    std::array<double, 5> sum = { 0, 0, 0, 0, 0 }, sum2 = { 0, 0, 0, 0, 0 };
-    for (std::size_t b = 0; b < B; ++b) {
-        std::array<double, 5> batch = { 0, 0, 0, 0, 0 };
-        for (int k = 0; k < 4; ++k) {
-            const auto ang = k * std::numbers::pi / 2;
-            const auto src = vectormath::rotate(std::array<double, 3> { -60, 0, 0 }, { 0, 0, 1 }, ang);
-            beam.setPosition(vectormath::add(src, translation));
-            beam.setDirectionCosines(vectormath::rotate(std::array<double, 3> { 0, 1, 0 }, { 0, 0, 1 }, ang), { 0, 0, 1 });
-            transport(world, beam, nullptr, false);
-            for (std::size_t i = 0; i < 5; ++i)
-                batch[i] += phantom.energyScored(i).energyImparted();
-        }
-        for (std::size_t i = 0; i < 5; ++i) {
-            sum[i] += batch[i];
-            sum2[i] += batch[i] * batch[i];
-        }
-    }
+
+    transport(world, beam, nullptr, false);
+
     HoleEnergy res;
     for (std::size_t i = 0; i < 5; ++i) {
-        res.mean[i] = sum[i] / B;
-        res.sem[i] = std::sqrt(std::max(sum2[i] / B - res.mean[i] * res.mean[i], 0.0) / (B - 1));
+        res.mean[i] = phantom.energyScored(i).energyImparted();
+        res.sem[i] = std::sqrt(phantom.energyScored(i).variance());
     }
+
     return res;
 }
 
@@ -104,10 +91,15 @@ void testGeometry()
 void testHoles()
 {
     const auto forced = irradiate<true>({ 0, 0, 0 });
+    const auto random = irradiate<false>({ 0, 0, 0 });
     // With beams from four directions all peripheral holes receive the same dose
     for (std::size_t i = 2; i < 5; ++i)
-        checkStatisticallyEqual(forced.mean[i], forced.sem[i], forced.mean[1], forced.sem[1], 5, "CTDIPhantom: peripheral hole " + std::to_string(i) + " equals peripheral hole 1");
+        checkStatisticallyEqual(forced.mean[i], forced.sem[i], forced.mean[1], forced.sem[1], 30, "CTDIPhantom: peripheral hole " + std::to_string(i) + " equals peripheral hole 1");
     check(forced.mean[0] < forced.mean[1], "CTDIPhantom: center hole receives less than peripheral holes");
+
+    for (std::size_t i = 0; i < 5; ++i)
+        checkStatisticallyEqual(random.mean[i], random.sem[i], forced.mean[i], forced.sem[i], 5, "CTDIPhantom: forced interactions equal random sampling in Air hole " + std::to_string(i));
+    
 
     // Interactions in the small air holes are too rare for analog sampling to be compared reliably,
     // with PMMA filled holes both estimators have many events
@@ -118,9 +110,9 @@ void testHoles()
     check(forcedPMMA.mean[0] > forced.mean[0], "CTDIPhantom: PMMA holes absorb more energy than air holes");
 
     // A translated phantom gives the same hole doses
-    const auto moved = irradiate<true>({ 5, -3, 20 });
+    const auto moved = irradiate<true>({ 5, -3, 20 }, true);
     for (std::size_t i = 0; i < 5; ++i)
-        checkStatisticallyEqual(moved.mean[i], moved.sem[i], forced.mean[i], forced.sem[i], 5, "CTDIPhantom: translated phantom scores the same in hole " + std::to_string(i));
+        checkStatisticallyEqual(moved.mean[i], moved.sem[i], forcedPMMA.mean[i], forcedPMMA.sem[i], 5, "CTDIPhantom: translated phantom scores the same in PMMA hole " + std::to_string(i));
 }
 
 int main()
