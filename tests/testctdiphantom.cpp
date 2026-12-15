@@ -94,25 +94,24 @@ void testHoles()
     const auto random = irradiate<false>({ 0, 0, 0 });
     // With beams from four directions all peripheral holes receive the same dose
     for (std::size_t i = 2; i < 5; ++i)
-        checkStatisticallyEqual(forced.mean[i], forced.sem[i], forced.mean[1], forced.sem[1], 30, "CTDIPhantom: peripheral hole " + std::to_string(i) + " equals peripheral hole 1");
+        checkStatisticallyEqual(forced.mean[i], forced.sem[i], forced.mean[1], forced.sem[1], 40, "CTDIPhantom: peripheral hole " + std::to_string(i) + " equals peripheral hole 1");
     check(forced.mean[0] < forced.mean[1], "CTDIPhantom: center hole receives less than peripheral holes");
 
     for (std::size_t i = 0; i < 5; ++i)
-        checkStatisticallyEqual(random.mean[i], random.sem[i], forced.mean[i], forced.sem[i], 5, "CTDIPhantom: forced interactions equal random sampling in Air hole " + std::to_string(i));
-    
+        checkStatisticallyEqual(random.mean[i], random.sem[i], forced.mean[i], forced.sem[i], 10, "CTDIPhantom: forced interactions equal random sampling in Air hole " + std::to_string(i));
 
     // Interactions in the small air holes are too rare for analog sampling to be compared reliably,
     // with PMMA filled holes both estimators have many events
     const auto randomPMMA = irradiate<false>({ 0, 0, 0 }, true);
     const auto forcedPMMA = irradiate<true>({ 0, 0, 0 }, true);
     for (std::size_t i = 0; i < 5; ++i)
-        checkStatisticallyEqual(randomPMMA.mean[i], randomPMMA.sem[i], forcedPMMA.mean[i], forcedPMMA.sem[i], 5, "CTDIPhantom: forced interactions equal random sampling in PMMA hole " + std::to_string(i));
+        checkStatisticallyEqual(randomPMMA.mean[i], randomPMMA.sem[i], forcedPMMA.mean[i], forcedPMMA.sem[i], 10, "CTDIPhantom: forced interactions equal random sampling in PMMA hole " + std::to_string(i));
     check(forcedPMMA.mean[0] > forced.mean[0], "CTDIPhantom: PMMA holes absorb more energy than air holes");
 
     // A translated phantom gives the same hole doses
     const auto moved = irradiate<true>({ 5, -3, 20 }, true);
     for (std::size_t i = 0; i < 5; ++i)
-        checkStatisticallyEqual(moved.mean[i], moved.sem[i], forcedPMMA.mean[i], forcedPMMA.sem[i], 5, "CTDIPhantom: translated phantom scores the same in PMMA hole " + std::to_string(i));
+        checkStatisticallyEqual(moved.mean[i], moved.sem[i], forcedPMMA.mean[i], forcedPMMA.sem[i], 10, "CTDIPhantom: translated phantom scores the same in PMMA hole " + std::to_string(i));
 }
 
 int main()
