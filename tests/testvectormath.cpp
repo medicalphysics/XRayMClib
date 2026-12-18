@@ -230,13 +230,26 @@ void testPeturb()
     check(std::abs(meanX / N) < T { 0.01 } && std::abs(meanY / N) < T { 0.01 }, "peturb with uniform phi is symmetric about direction" + tname<T>());
 }
 
+// -ffinite-math-only (part of XRAYMCLIB_USE_FAST_MATH on GCC/Clang) and MSVC /fp:fast let the
+// compiler assume NaN/inf never occur, so std::isfinite may be folded to true. Skip those checks there.
+#if (defined(__FINITE_MATH_ONLY__) && __FINITE_MATH_ONLY__) || defined(_M_FP_FAST)
+#define XRAYMCLIB_TEST_FINITE_MATH_ONLY 1
+#else
+#define XRAYMCLIB_TEST_FINITE_MATH_ONLY 0
+#endif
+
 template <Floating T>
 void testisfinite()
 {
     using L = std::numeric_limits<T>;
+#if !XRAYMCLIB_TEST_FINITE_MATH_ONLY
     check(!std::isfinite(L::quiet_NaN()) && !std::isfinite(-L::quiet_NaN()), "std::isfinite rejects NaN" + tname<T>());
     check(!std::isfinite(L::signaling_NaN()), "std::isfinite rejects signaling NaN" + tname<T>());
     check(!std::isfinite(L::infinity()) && !std::isfinite(-L::infinity()), "std::isfinite rejects +-inf" + tname<T>());
+#else
+    std::cout << "  skipping NaN/inf checks (finite-math-only)" + tname<T>() + "\n";
+#endif
+    // finite values remain valid under finite-math-only
     check(std::isfinite(L::max()) && std::isfinite(L::lowest()), "std::isfinite accepts max and lowest" + tname<T>());
     check(std::isfinite(L::denorm_min()) && std::isfinite(L::min()), "std::isfinite accepts subnormal and min" + tname<T>());
     check(std::isfinite(T { 0 }) && std::isfinite(-T { 0 }) && std::isfinite(T { 1 }), "std::isfinite accepts zero and one" + tname<T>());
