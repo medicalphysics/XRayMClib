@@ -53,12 +53,7 @@ template <typename T>
     requires(std::is_same_v<T, float> || std::is_same_v<T, double>)
 constexpr bool isFinite(const T value) noexcept
 {
-    static_assert(std::numeric_limits<T>::is_iec559, "isFinite requires IEEE-754 floating point");
-    using U = std::conditional_t<std::is_same_v<T, float>, std::uint32_t, std::uint64_t>;
-    constexpr int mantissaBits = std::numeric_limits<T>::digits - 1;
-    constexpr int exponentBits = static_cast<int>(sizeof(T) * 8) - 1 - mantissaBits;
-    constexpr U exponentMask = ((U { 1 } << exponentBits) - 1) << mantissaBits;
-    return (std::bit_cast<U>(value) & exponentMask) != exponentMask;
+    return value >= std::numeric_limits<T>::lowest() && value <= std::numeric_limits<T>::max();
 }
 
 }
