@@ -21,12 +21,14 @@ Copyright 2022 Erlend Andersen
 #include "xraymc/material/atomicelement.hpp"
 #include "xraymc/material/atomserializer.hpp"
 
+#include <array>
 #include <concepts>
 #include <execution>
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace xraymc {
@@ -97,7 +99,7 @@ public:
     {
         std::string res;
         if (0 < Z && Z < 101) {
-            const std::array<std::string, 100> S { "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne", "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ga", "Ge", "As", "Se", "Br", "Kr", "Rb", "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Sb", "Te", "I", "Xe", "Cs", "Ba", "La", "Ce", "Pr", "Nd", "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb", "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg", "Tl", "Pb", "Bi", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk", "Cf", "Es", "Fm" };
+            static constexpr std::array<std::string_view, 100> S { "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne", "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ga", "Ge", "As", "Se", "Br", "Kr", "Rb", "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Sb", "Te", "I", "Xe", "Cs", "Ba", "La", "Ce", "Pr", "Nd", "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb", "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg", "Tl", "Pb", "Bi", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk", "Cf", "Es", "Fm" };
             res = S[Z - 1];
         }
         return res;
@@ -144,14 +146,14 @@ protected:
         // reading buffer
         std::ifstream buffer_file(datapath, std::ios::binary);
         if (buffer_file.good()) {
-            std::vector<char> data(std::istreambuf_iterator<char>(buffer_file), {});
+            std::vector<char> data(std::istreambuf_iterator<char>(buffer_file), { });
             m_elements = AtomSerializer::deserializeAtoms<std::uint8_t>(data);
         }
     }
 
 private:
-    AtomicElement m_dummyElement;                        ///< Returned for unknown atomic numbers.
-    std::map<std::uint8_t, AtomicElement> m_elements;   ///< Loaded element data keyed by atomic number Z.
+    AtomicElement m_dummyElement; ///< Returned for unknown atomic numbers.
+    std::map<std::uint8_t, AtomicElement> m_elements; ///< Loaded element data keyed by atomic number Z.
 };
 
 }
