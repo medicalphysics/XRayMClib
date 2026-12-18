@@ -186,7 +186,7 @@ void testConstruction()
     const auto m1 = Material::byWeight(std::map<int, double> { { 1, 2.0 }, { 8, 6.0 } }).value();
     checkNear(m1.composition().at(1), 0.25, 1E-12, "Material: byWeight normalizes weights");
     checkNear(m1.composition().at(8), 0.75, 1E-12, "Material: byWeight normalizes weights (second element)");
-    check(!Material::byWeight(std::map<int, double> {}).has_value(), "Material: byWeight with empty composition returns nullopt");
+    check(!Material::byWeight(std::map<int, double> { }).has_value(), "Material: byWeight with empty composition returns nullopt");
     check(!Material::byWeight(std::map<int, double> { { 0, 1.0 } }).has_value(), "Material: byWeight with Z = 0 returns nullopt");
     check(!Material::byWeight(std::map<int, double> { { 1, 0.0 } }).has_value(), "Material: byWeight with zero total weight returns nullopt");
     check(!Material::byChemicalFormula("Xx2").has_value(), "Material: byChemicalFormula with unknown element returns nullopt");
@@ -306,7 +306,7 @@ void testAttenuationProperties()
     const auto lead5 = xraymc::Material<5>::byZ(82).value();
     bool finite = true;
     for (std::size_t i = 0; i <= 5; ++i)
-        finite = finite && xraymc::isFinite(lead5.attenuationPhotoelectricShell(static_cast<std::uint8_t>(i), 60.0));
+        finite = finite && std::isfinite(lead5.attenuationPhotoelectricShell(static_cast<std::uint8_t>(i), 60.0));
     check(finite, "Lead with 5 shells: all shell cross sections finite including remainder");
     checkRelative(lead5.massEnergyTransferAttenuation(60), lead.massEnergyTransferAttenuation(60), 1E-3, "Lead: energy transfer independent of number of explicit shells");
 }

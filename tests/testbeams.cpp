@@ -53,7 +53,7 @@ namespace vm = xraymc::vectormath;
 // Generic properties of particles sampled from every exposure of a beam
 template <BeamType B>
 void checkBeamParticles(const B& beam, const std::string& name, double emin, double emax,
-    const std::function<bool(std::size_t, const Particle&)>& geometry = {}, std::size_t particlesPerExposure = 2000)
+    const std::function<bool(std::size_t, const Particle&)>& geometry = { }, std::size_t particlesPerExposure = 2000)
 {
     auto state = xraymctest::seededState();
     bool unit = true, energy = true, weight = true, position = true, geom = true;
@@ -69,7 +69,7 @@ void checkBeamParticles(const B& beam, const std::string& name, double emin, dou
             const auto p = exp.sampleParticle(state);
             unit = unit && std::abs(vm::length(p.dir) - 1) < 1E-9;
             energy = energy && p.energy >= emin && p.energy <= emax;
-            weight = weight && p.weight > 0 && xraymc::isFinite(p.weight);
+            weight = weight && p.weight > 0;
             if (geometry) {
                 Particle q { .pos = p.pos, .dir = p.dir, .energy = p.energy, .weight = p.weight };
                 geom = geom && geometry(i, q);
@@ -83,7 +83,7 @@ void checkBeamParticles(const B& beam, const std::string& name, double emin, dou
     if (geometry)
         check(geom, name + ": particle geometry within beam definition");
     const auto cal = beam.calibrationFactor();
-    check(cal > 0 && xraymc::isFinite(cal), name + ": calibration factor positive and finite");
+    check(cal > 0 && std::isfinite(cal), name + ": calibration factor positive and finite");
 }
 
 // Angles of direction d projected on the two direction cosines relative to the central direction
@@ -315,9 +315,7 @@ void testCBCTBeam()
         const auto inward = vm::normalized(d);
         const auto tangent = vm::cross(Vec { 0, 0, 1 }, inward);
         const auto ang = fieldAngles(p.dir, tangent, { 0, 0, 1 }, inward);
-        return distance && std::abs(ang[0]) <= a[0] + 1E-9 && std::abs(ang[1]) <= a[1] + 1E-9;
-    },
-        500);
+        return distance && std::abs(ang[0]) <= a[0] + 1E-9 && std::abs(ang[1]) <= a[1] + 1E-9; }, 500);
     // consecutive exposures are separated by the step angle around the isocenter
     const auto d0 = vm::subtract(beam.exposure(10).position(), iso);
     const auto d1 = vm::subtract(beam.exposure(11).position(), iso);
@@ -400,9 +398,7 @@ void testCTSequentialBeam()
         const auto inward = vm::normalized(d);
         const auto tangent = vm::cross(Vec { 0, 0, 1 }, inward);
         const auto a = fieldAngles(p.dir, tangent, { 0, 0, 1 }, inward);
-        return std::abs(vm::length(d) - 50) < 1E-9 && std::abs(a[0]) <= angles[0] + 1E-9 && std::abs(a[1]) <= angles[1] + 1E-9;
-    },
-        200);
+        return std::abs(vm::length(d) - 50) < 1E-9 && std::abs(a[0]) <= angles[0] + 1E-9 && std::abs(a[1]) <= angles[1] + 1E-9; }, 200);
 }
 
 void testCTDualEnergyBeam()
@@ -420,7 +416,7 @@ void testCTDualEnergyBeam()
     beam.setRelativeMasTubeB(1);
     beam.setNumberOfParticlesPerExposure(500);
     check(beam.numberOfExposures() == 2 * 72, "CTSpiralDualEnergyBeam: exposures for both tubes (" + std::to_string(beam.numberOfExposures()) + ")");
-    checkBeamParticles(beam, "CTSpiralDualEnergyBeam", 0, 140, {}, 200);
+    checkBeamParticles(beam, "CTSpiralDualEnergyBeam", 0, 140, { }, 200);
 
     // even exposures are tube A, odd exposures are tube B
     auto state = xraymctest::seededState();

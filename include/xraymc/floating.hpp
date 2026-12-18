@@ -18,9 +18,6 @@ Copyright 2019 Erlend Andersen
 
 #pragma once
 
-#include <bit>
-#include <cstdint>
-#include <limits>
 #include <type_traits>
 
 namespace xraymc {
@@ -36,24 +33,5 @@ namespace xraymc {
  */
 template <typename T>
 concept Floating = std::is_floating_point<T>::value;
-
-/**
- * @brief Returns true if @p value is neither NaN nor ±infinity.
- *
- * Unlike `std::isfinite`, this inspects the IEEE-754 exponent bits directly
- * through integer operations, so the test cannot be optimized away by flags
- * such as `-ffast-math`, `-ffinite-math-only` or `/fp:fast` that let the
- * compiler assume NaN and infinity never occur.
- *
- * @tparam T `float` or `double`.
- * @param value Value to test.
- * @return True if the exponent field is not all ones.
- */
-template <typename T>
-    requires(std::is_same_v<T, float> || std::is_same_v<T, double>)
-constexpr bool isFinite(const T value) noexcept
-{
-    return value >= std::numeric_limits<T>::lowest() && value <= std::numeric_limits<T>::max();
-}
 
 }

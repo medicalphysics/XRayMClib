@@ -92,7 +92,7 @@ public:
     TetrahedalMeshReader(
         const std::string& nodeFile,
         const std::string& elementFile,
-        const std::string& matorganfilePath, bool IETR_format=false)
+        const std::string& matorganfilePath, bool IETR_format = false)
     {
         readData(nodeFile, elementFile, matorganfilePath, IETR_format);
     }
@@ -836,7 +836,7 @@ protected:
             if (indices[i] != indices[i - 1] + 1)
                 return "Missing " + what + " index " + std::to_string(indices[i - 1] + 1) + " in " + path;
         }
-        return {};
+        return { };
     }
 
     /**
@@ -867,7 +867,7 @@ protected:
             m_message = "Element file contains no elements: " + path;
             return false;
         }
-        const auto header = nHeader > 0 ? readHeaderCounts(data, lineIdx[0]) : std::vector<std::uint64_t> {};
+        const auto header = nHeader > 0 ? readHeaderCounts(data, lineIdx[0]) : std::vector<std::uint64_t> { };
         // TetGen header: <# of tetrahedra> <nodes per tetrahedron> <# of attributes>
         const std::size_t nodesPerTet = header.size() > 1 && header[1] >= 4 ? static_cast<std::size_t>(header[1]) : 4;
         const std::uint32_t nodeBase = m_nodeIndexBase;
@@ -974,7 +974,7 @@ protected:
             m_message = "Node file contains no nodes: " + path;
             return false;
         }
-        const auto header = nHeader > 0 ? readHeaderCounts(data, lineIdx[0]) : std::vector<std::uint64_t> {};
+        const auto header = nHeader > 0 ? readHeaderCounts(data, lineIdx[0]) : std::vector<std::uint64_t> { };
 
         struct NodeLine {
             std::uint32_t index = 0;
@@ -993,7 +993,7 @@ protected:
             if (n < 4 || !parseToken(tokens[0], v.index))
                 return v;
             for (std::size_t i = 0; i < 3; ++i)
-                if (!parseToken(tokens[i + 1], v.pos[i]) || !isFinite(v.pos[i]))
+                if (!parseToken(tokens[i + 1], v.pos[i]))
                     return v;
             v.status = LineStatus::Ok;
             return v;

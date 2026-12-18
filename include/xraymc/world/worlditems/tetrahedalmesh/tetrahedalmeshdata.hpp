@@ -156,12 +156,6 @@ struct TetrahedalMeshData {
         if (collectionIndices.size() != elements.size())
             return "Number of collection indices (" + std::to_string(collectionIndices.size()) + ") differs from number of elements (" + std::to_string(elements.size()) + ")";
 
-        const auto nonFiniteNodes = std::count_if(std::execution::par_unseq, nodes.cbegin(), nodes.cend(), [](const auto& n) {
-            return !(isFinite(n[0]) && isFinite(n[1]) && isFinite(n[2]));
-        });
-        if (nonFiniteNodes > 0)
-            return std::to_string(nonFiniteNodes) + " node(s) have non-finite coordinates";
-
         // test if element indices can index nodes
         const auto n_nodes = nodes.size();
         const auto outOfRange = std::count_if(std::execution::par_unseq, elements.cbegin(), elements.cend(), [n_nodes](const auto& e) {
@@ -188,7 +182,7 @@ struct TetrahedalMeshData {
         const std::size_t max_idx = static_cast<std::size_t>(maxCollectionNumber()) + 1;
         if (collectionDensities.size() != max_idx || collectionMaterialComposition.size() != max_idx || collectionNames.size() != max_idx)
             return "Collection data is incomplete: expected " + std::to_string(max_idx) + " densities, material compositions and names";
-        return {};
+        return { };
     }
 
     /**

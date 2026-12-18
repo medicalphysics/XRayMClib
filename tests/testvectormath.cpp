@@ -231,21 +231,21 @@ void testPeturb()
 }
 
 template <Floating T>
-void testIsFinite()
+void testisfinite()
 {
     using L = std::numeric_limits<T>;
-    check(!isFinite(L::quiet_NaN()) && !isFinite(-L::quiet_NaN()), "isFinite rejects NaN" + tname<T>());
-    check(!isFinite(L::signaling_NaN()), "isFinite rejects signaling NaN" + tname<T>());
-    check(!isFinite(L::infinity()) && !isFinite(-L::infinity()), "isFinite rejects +-inf" + tname<T>());
-    check(isFinite(L::max()) && isFinite(L::lowest()), "isFinite accepts max and lowest" + tname<T>());
-    check(isFinite(L::denorm_min()) && isFinite(L::min()), "isFinite accepts subnormal and min" + tname<T>());
-    check(isFinite(T { 0 }) && isFinite(-T { 0 }) && isFinite(T { 1 }), "isFinite accepts zero and one" + tname<T>());
+    check(!std::isfinite(L::quiet_NaN()) && !std::isfinite(-L::quiet_NaN()), "std::isfinite rejects NaN" + tname<T>());
+    check(!std::isfinite(L::signaling_NaN()), "std::isfinite rejects signaling NaN" + tname<T>());
+    check(!std::isfinite(L::infinity()) && !std::isfinite(-L::infinity()), "std::isfinite rejects +-inf" + tname<T>());
+    check(std::isfinite(L::max()) && std::isfinite(L::lowest()), "std::isfinite accepts max and lowest" + tname<T>());
+    check(std::isfinite(L::denorm_min()) && std::isfinite(L::min()), "std::isfinite accepts subnormal and min" + tname<T>());
+    check(std::isfinite(T { 0 }) && std::isfinite(-T { 0 }) && std::isfinite(T { 1 }), "std::isfinite accepts zero and one" + tname<T>());
 }
 
 template <Floating T>
 void tests()
 {
-    testIsFinite<T>();
+    testisfinite<T>();
     testBasicArithmetic<T>();
     testCrossAndTriple<T>();
     testNormalize<T>();

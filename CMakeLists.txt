@@ -50,7 +50,6 @@ option(XRAYMCLIB_USE_FAST_MATH "Build with fast floating point math" ON)
 if(XRAYMCLIB_USE_FAST_MATH)
     # The individual parts of -ffast-math.
     #   -ffinite-math-only : assume no inf/NaN; code that may meet them must test explicitly
-    #                        (xraymc::isFinite inspects the bits and is not optimized away)
     #   -fno-math-errno    : inline sqrt, allows vectorized log/exp/sin/cos
     #   -fno-trapping-math : FP operations are assumed not to trap
     #   -fno-signed-zeros  : -0.0 and +0.0 may be treated alike (required by -fassociative-math)
